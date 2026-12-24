@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fizas-dashboard",
+  "account_id": "3efa7815a3fed1f60f5d7abf9439d088",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "fizas-dashboard", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  // Private bucket for payment proofs and expense receipts. Never enable public access on it.
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "fizas-dashboard-files" }]
+  // Secret (not stored here): SETUP_CODE, see docs/DEPLOYMENT.md
+}

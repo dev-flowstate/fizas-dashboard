@@ -1,0 +1,10 @@
+{
+  "name": "fizas-dashboard-test",
+  "main": "../worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "fizas-dashboard-test", "database_id": "00000000-0000-0000-0000-000000000001", "migrations_dir": "../migrations" }
+  ],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "fizas-dashboard-test-files" }],
+  "vars": { "SETUP_CODE": "test-code" }
+}

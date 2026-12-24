@@ -1,0 +1,140 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fredoka/index.css";
+@import "@fontsource/poppins/latin-400.css";
+@import "@fontsource/poppins/latin-ext-400.css";
+@import "@fontsource/poppins/latin-500.css";
+@import "@fontsource/poppins/latin-600.css";
+@import "@fontsource/poppins/latin-700.css";
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-blue: #0725b0;
+  --color-blue-deep: #051b85;
+  --color-blue-tint: #e3e6f6;
+  --color-cream: #e5ded4;
+  --color-paper: #f2efea;
+  --color-card: #fdfcfa;
+  --color-brown: #6b4a3a;
+  --color-brown-deep: #573b2e;
+  --color-tan: #a8765a;
+  --color-tan-tint: #efe5dc;
+  --color-ink: #3e3a36;
+  --color-muted: #6f665d;
+  --color-line: #ddd6cb;
+  --color-good: #2f6b46;
+  --color-good-tint: #e0ebe1;
+  --color-warn: #83560f;
+  --color-warn-tint: #f5e8cd;
+  --color-bad: #9c3328;
+  --color-bad-tint: #f5e0dc;
+
+  --font-sans: "Poppins", system-ui, sans-serif;
+  --font-display: "Fredoka Variable", "Poppins", sans-serif;
+
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --shadow-card: 0 1px 2px rgb(62 58 54 / 0.04);
+  --shadow-float: 0 1px 2px rgb(62 58 54 / 0.08), 0 16px 40px -12px rgb(62 58 54 / 0.28);
+  --ease-soft: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scrollbar-color: #c9bfb1 transparent;
+  }
+  body {
+    @apply bg-paper font-sans text-sm text-ink;
+  }
+  h1, h2, h3 {
+    @apply font-display font-medium;
+    text-wrap: balance;
+  }
+  p, dd, li {
+    text-wrap: pretty;
+  }
+  button:not(:disabled), select, summary, label:has(input[type="checkbox"]) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-blue);
+    color: var(--color-paper);
+  }
+  dialog {
+    margin: auto;
+  }
+}
+
+/* The speckled ink of a hand-printed poster, for the solid brand blocks only. */
+@utility printed {
+  background-image: url("/grain.svg");
+  background-size: 320px;
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility pressable {
+  transition-property: background-color, color, border-color, transform;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-soft);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@utility skeleton {
+  background: linear-gradient(90deg, #e9e3d9 25%, #f3efe8 50%, #e9e3d9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes slide-in {
+  from { transform: translateX(-100%); }
+}
+
+@utility enter {
+  animation: rise 260ms var(--ease-soft) backwards;
+}
+
+dialog[open] {
+  animation: rise 220ms var(--ease-soft);
+}
+dialog::backdrop {
+  background: rgb(62 58 54 / 0.45);
+}
+
+/* A receipt is copied into #print-root when printing, so only the document reaches the paper. */
+#print-root {
+  display: none;
+}
+@media print {
+  @page { margin: 14mm; }
+  body { background: white; }
+  body.printing > :not(#print-root) { display: none; }
+  body.printing > #print-root { display: block; }
+  #print-root > * { box-shadow: none; border: 0; max-width: none; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, dialog[open] {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

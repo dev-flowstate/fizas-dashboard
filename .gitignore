@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+SETUP-CODE.txt
+*.log
+*.tsbuildinfo
+*.jfif
