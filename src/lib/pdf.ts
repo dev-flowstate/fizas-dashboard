@@ -1,7 +1,7 @@
 import { jsPDF } from "jspdf";
 import type { ReceiptModel } from "./receipt";
 
-const INK = "#3E3A36", MUTED = "#6F665D", BLUE = "#0725B0", LINE = "#DDD6CB", PAPER = "#F2EFEA", BAD = "#9C3328";
+const INK = "#14283C", MUTED = "#4A6076", BLUE = "#1C5A99", DENIM = "#5798D7", PISTACHIO = "#B9C255", LINE = "#C5D9EC", FROST = "#E6F1FA", BAD = "#9C3328";
 const LEFT = 18, RIGHT = 192, BOTTOM = 280;
 const FONTS = [["Fredoka", "Fredoka-Medium.ttf", "normal"], ["Poppins", "Poppins-Regular.ttf", "normal"], ["Poppins", "Poppins-SemiBold.ttf", "bold"]] as const;
 
@@ -83,7 +83,8 @@ export class PdfWriter {
   }
 
   band(height: number) {
-    this.doc.setFillColor(BLUE).rect(0, 0, 210, height, "F");
+    this.doc.setFillColor(DENIM).rect(0, 0, 210, height, "F");
+    this.doc.setFillColor(PISTACHIO).rect(0, height, 210, 2, "F");
   }
 
   table(head: string[], widths: number[], rows: string[][], rightFrom = 1) {
@@ -121,10 +122,10 @@ export class PdfWriter {
 export async function receiptPdf(m: ReceiptModel): Promise<Blob> {
   const p = await PdfWriter.create();
   p.band(40);
-  p.text(m.business.name, LEFT, 19, { display: true, size: 21, color: PAPER });
-  p.text(m.business.lines.join("  ·  "), LEFT, 27, { size: 8, color: PAPER });
-  p.text(m.title, RIGHT, 19, { display: true, size: 14, color: PAPER, align: "right" });
-  p.text(m.number, RIGHT, 27, { size: 9.5, color: PAPER, align: "right" });
+  p.text(m.business.name, LEFT, 19, { display: true, size: 21 });
+  p.text(m.business.lines.join("  ·  "), LEFT, 27, { size: 8 });
+  p.text(m.title, RIGHT, 19, { display: true, size: 14, align: "right" });
+  p.text(m.number, RIGHT, 27, { size: 9.5, align: "right" });
 
   p.y = 54;
   p.text(m.party.heading, LEFT, p.y, { size: 8, color: MUTED });
@@ -155,7 +156,7 @@ export async function receiptPdf(m: ReceiptModel): Promise<Blob> {
   p.room(26);
   p.y += 2;
   const [x, width] = m.items.length ? [112, 80] : [LEFT, 174];
-  p.doc.setFillColor(PAPER).roundedRect(x, p.y, width, 17, 3, 3, "F");
+  p.doc.setFillColor(FROST).roundedRect(x, p.y, width, 17, 3, 3, "F");
   p.text(m.hero.label, x + 6, p.y + 10.5, { size: 9.5 });
   p.text(m.hero.value, x + width - 6, p.y + 11.2, { display: true, size: 16, color: BLUE, align: "right" });
   p.y += 28;

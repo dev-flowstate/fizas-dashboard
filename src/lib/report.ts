@@ -26,14 +26,14 @@ export function reportCsv(a: Analytics, ledger: { transactions: Txn[]; expenses:
 export async function reportPdf(a: Analytics, app: AppInfo) {
   const { PdfWriter } = await import("./pdf");
   const p = await PdfWriter.create();
-  const { money } = app, t = a.totals, PAPER = "#F2EFEA";
+  const { money } = app, t = a.totals;
   p.band(40);
-  p.text(app.settings.business_name, 18, 19, { display: true, size: 21, color: PAPER });
-  p.text("Financial report", 18, 28, { size: 10, color: PAPER });
-  p.text(`${app.date(`${a.from}T12:00:00Z`)} to ${app.date(`${a.to}T12:00:00Z`)}`, 192, 28, { size: 10, color: PAPER, align: "right" });
+  p.text(app.settings.business_name, 18, 19, { display: true, size: 21 });
+  p.text("Financial report", 18, 28, { size: 10 });
+  p.text(`${app.date(`${a.from}T12:00:00Z`)} to ${app.date(`${a.to}T12:00:00Z`)}`, 192, 28, { size: 10, align: "right" });
   p.y = 56;
-  p.text("Net profit", 18, p.y, { size: 9, color: "#6F665D" });
-  p.text(money(t.profit), 18, p.y + 11, { display: true, size: 26, color: "#0725B0" });
+  p.text("Net profit", 18, p.y, { size: 9, color: "#4A6076" });
+  p.text(money(t.profit), 18, p.y + 11, { display: true, size: 26, color: "#1C5A99" });
   p.y += 26;
   const section = (title: string) => { p.room(34); p.text(title, 18, p.y, { display: true, size: 14 }); p.y += 9; };
   p.table(["Summary", ""], [120, 54], [

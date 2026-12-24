@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
-import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { createPortal } from "react-dom";
 import { Link, useSearchParams, type LinkProps } from "react-router";
 import type { Page } from "../../shared/types";
@@ -14,9 +14,9 @@ export const cx = (...parts: (string | false | null | undefined)[]) => parts.fil
 /* ---------- Buttons ---------- */
 
 const VARIANTS = {
-  primary: "bg-blue text-white hover:bg-blue-deep",
-  secondary: "bg-brown text-white hover:bg-brown-deep",
-  outline: "border border-line bg-card text-ink hover:border-tan hover:bg-white",
+  primary: "fill-denim text-ink shadow-button hover:brightness-105 hover:shadow-lift",
+  secondary: "fill-pistachio text-ink shadow-card hover:brightness-105 hover:shadow-lift",
+  outline: "border border-line bg-card text-ink shadow-card hover:border-denim hover:bg-white",
   ghost: "text-ink hover:bg-ink/6",
   danger: "bg-bad text-white hover:bg-[#832a21]",
 };
@@ -44,7 +44,7 @@ export function IconButton({ label, className, ...rest }: ButtonHTMLAttributes<H
 
 /* ---------- Form controls ---------- */
 
-const control = "rounded-control border border-line bg-white px-3 text-ink transition-colors duration-150 placeholder:text-muted/70 hover:border-tan/70 focus:border-blue focus:outline-2 focus:outline-offset-0 focus:outline-blue/20 aria-invalid:border-bad disabled:bg-paper";
+const control = "rounded-control border border-line bg-white px-3 text-ink transition-colors duration-150 placeholder:text-muted/70 hover:border-denim focus:border-blue focus:outline-2 focus:outline-offset-0 focus:outline-denim/35 aria-invalid:border-bad disabled:bg-frost";
 
 /** Controls fill their space unless a width is given. */
 const fullWidth = (className?: string) => !/(^| )w-/.test(className ?? "") && "w-full";
@@ -75,11 +75,29 @@ export function MoneyInput({ className, ...rest }: InputHTMLAttributes<HTMLInput
   return <Input inputMode="decimal" autoComplete="off" placeholder="0" {...rest} className={cx("num", className)} />;
 }
 
+/** Drag to choose an amount between nothing and `max`, both in minor units. */
+export function AmountSlider({ value, max, onChange, label, format }: { value: number; max: number; onChange: (minor: number) => void; label: string; format: (minor: number) => string }) {
+  const shown = Math.min(Math.max(value, 0), max);
+  // Whole units only, except that the far end is always the exact total.
+  const step = 100;
+  return (
+    <div>
+      <input type="range" min={0} max={Math.ceil(max / step) * step} step={step} value={Math.ceil(shown / step) * step} aria-label={label} aria-valuetext={format(shown)}
+        onChange={(e) => onChange(Math.min(Number(e.target.value), max))} className="slider" style={{ "--fill": `${(shown / max) * 100}%` } as CSSProperties} />
+      <div className="relative h-8">
+        {[25, 50, 75, 100].map((p) => (
+          <button key={p} type="button" onClick={() => onChange(p === 100 ? max : Math.round((max * p) / 100 / step) * step || max)} style={p === 100 ? { right: 0 } : { left: `${p}%`, translate: "-50%" }} className="pressable absolute min-h-8 rounded-md px-2 text-xs font-medium text-muted hover:bg-mist/60 hover:text-ink">{p === 100 ? "All of it" : `${p}%`}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ---------- Surfaces ---------- */
 
 export function Card({ title, action, children, className, flush }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; flush?: boolean }) {
   return (
-    <section className={cx("min-w-0 rounded-card border border-line/80 bg-card shadow-card", className)}>
+    <section className={cx("min-w-0 rounded-card border border-line/80 bg-card shadow-card transition-shadow duration-300 hover:shadow-lift", className)}>
       {title && (
         <header className="flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 pt-5 pb-4 sm:px-6">
           <h2 className="text-lg">{title}</h2>
@@ -110,13 +128,13 @@ export function PageHeader({ title, description, actions, back }: { title: React
   );
 }
 
-const TONES: Record<Tone, string> = { good: "bg-good-tint text-good", warn: "bg-warn-tint text-warn", bad: "bg-bad-tint text-bad", blue: "bg-blue-tint text-blue", neutral: "bg-cream/70 text-ink" };
+const TONES: Record<Tone, string> = { good: "bg-good-tint text-good", warn: "bg-warn-tint text-warn", bad: "bg-bad-tint text-bad", blue: "bg-blue-tint text-blue", neutral: "bg-mist/70 text-ink" };
 
 /** Status label. Pass a [label, tone] pair from lib/labels. */
 export const Badge = ({ value: [label, tone], className }: { value: [string, Tone]; className?: string }) => (
   <span className={cx("inline-flex h-6 items-center rounded-md px-2 font-sans text-xs font-medium whitespace-nowrap", TONES[tone], className)}>{label}</span>
 );
-export const DemoTag = ({ show }: { show: number }) => (show ? <span className="ml-1.5 rounded border border-tan/50 px-1 text-[11px] font-normal text-tan">Sample</span> : null);
+export const DemoTag = ({ show }: { show: number }) => (show ? <span className="ml-1.5 rounded border border-moss/50 px-1 text-[11px] font-normal text-moss">Sample</span> : null);
 
 export function Notice({ tone = "blue", children, action }: { tone?: Tone; children: ReactNode; action?: ReactNode }) {
   return (
@@ -144,7 +162,7 @@ export function Details({ rows, className }: { rows: [label: string, value: Reac
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-6 py-14 text-center">
-      <Mascot className="w-32" paper="#FDFCFA" />
+      <Mascot className="bob w-32" paper="#FBFDFF" />
       <h3 className="mt-4 text-xl">{title}</h3>
       {children && <p className="mt-1 max-w-[42ch] text-muted">{children}</p>}
       {action && <div className="mt-5">{action}</div>}
@@ -199,13 +217,13 @@ export function DataTable<T extends { id: string | number }>({ columns, rows, to
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-[13px]">
           <thead>
-            <tr className="border-y border-line/80 bg-paper/60 text-left text-xs text-muted">
+            <tr className="border-y border-line/80 bg-frost/60 text-left text-xs text-muted">
               {columns.map((c) => <th key={c.label} scope="col" className={cx("px-3 py-2.5 font-medium whitespace-nowrap first:pl-6 last:pr-6", c.align === "right" && "text-right")}>{c.label}</th>)}
             </tr>
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.id} className="relative border-b border-line/60 transition-colors duration-150 last:border-0 hover:bg-cream/30">
+              <tr key={row.id} className="relative border-b border-line/60 transition-colors duration-150 last:border-0 hover:bg-mist/30">
                 {columns.map((c, i) => (
                   <td key={c.label} className={cx("px-3 py-3.5 first:pl-6 last:pr-6", c.align === "right" && "num text-right whitespace-nowrap", c.className)}>{i === 0 ? linked(row, c.cell(row)) : c.cell(row)}</td>
                 ))}
@@ -216,7 +234,7 @@ export function DataTable<T extends { id: string | number }>({ columns, rows, to
       </div>
       <ul className="border-t border-line/80 md:hidden">
         {rows.map((row) => (
-          <li key={row.id} className="relative border-b border-line/60 px-5 py-4 last:border-0 active:bg-cream/40">
+          <li key={row.id} className="relative border-b border-line/60 px-5 py-4 last:border-0 active:bg-mist/40">
             <div className="flex items-baseline justify-between gap-4">
               <span className="min-w-0">{linked(row, title.cell(row))}</span>
               {value && <span className="num shrink-0 font-medium">{value.cell(row)}</span>}
@@ -338,11 +356,25 @@ export function FilterBar({ filters, children }: { filters: Filters; children: R
 
 /** A row of choices where exactly one is on. */
 export function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
+  const group = useRef<HTMLDivElement>(null);
+  const thumb = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const place = () => {
+      const on = group.current?.querySelector<HTMLElement>("[aria-pressed=true]");
+      if (on && thumb.current) Object.assign(thumb.current.style, { width: `${on.offsetWidth}px`, transform: `translateX(${on.offsetLeft}px)` });
+    };
+    place();
+    // Widths change when the web font arrives or the screen turns.
+    const watch = new ResizeObserver(place);
+    for (const button of group.current!.children) watch.observe(button);
+    return () => watch.disconnect();
+  }, [value]);
   return (
-    <div role="group" aria-label={label} className="flex max-w-full overflow-x-auto rounded-control bg-cream/60 p-1">
+    <div ref={group} role="group" aria-label={label} className="relative flex max-w-full overflow-x-auto rounded-control bg-mist/70 p-1">
+      <span ref={thumb} aria-hidden="true" className="absolute left-0 h-8 rounded-md bg-white shadow-card transition-[transform,width] duration-300 ease-soft" />
       {options.map(([key, text]) => (
         <button key={key} type="button" aria-pressed={key === value} onClick={() => onChange(key)}
-          className={cx("pressable h-8 rounded-md px-3 text-[13px] font-medium whitespace-nowrap", key === value ? "bg-white text-blue shadow-card" : "text-muted hover:text-ink")}>
+          className={cx("pressable relative h-8 rounded-md px-3 text-[13px] font-medium whitespace-nowrap", key === value ? "text-blue" : "text-muted hover:text-ink")}>
           {text}
         </button>
       ))}
@@ -414,8 +446,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div ref={region} popover="manual" role="status" aria-live="polite" className="fixed inset-auto right-4 bottom-4 m-0 w-[min(360px,calc(100vw-32px))] bg-transparent">
         <div className="space-y-2">
           {toasts.map((t) => (
-            <div key={t.id} className={cx("enter flex items-center gap-3 rounded-xl px-4 py-3 text-[13px] text-paper shadow-float", t.tone === "good" ? "bg-ink" : "bg-bad")}>
-              {t.tone === "good" && <Mascot className="size-8 shrink-0" ink="#F2EFEA" paper="#3E3A36" />}
+            <div key={t.id} className={cx("enter flex items-center gap-3 rounded-xl px-4 py-3 text-[13px] text-white shadow-float", t.tone === "good" ? "bg-ink" : "bg-bad")}>
+              {t.tone === "good" && <Mascot className="size-8 shrink-0" ink="#E6F1FA" paper="#14283C" />}
               {t.text}
             </div>
           ))}
@@ -426,10 +458,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 /** A large amount that shrinks to stay on one line. `fit` is the longest text in its row, so neighbours match. */
-export function Figure({ children, size, fit = children, className }: { children: string; size: number; fit?: string; className?: string }) {
+export function Figure({ children, size, fit = children, className, count }: { children: string; size: number; fit?: string; className?: string; /** Count up to the value when it appears or changes. */ count?: boolean }) {
+  const text = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const el = text.current!, number = children.match(/\d[\d,]*(\.\d+)?/)?.[0];
+    if (!count || !number || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const target = Number(number.replaceAll(",", ""));
+    let start = 0, frame = requestAnimationFrame(function step(now) {
+      start ||= now;
+      const t = Math.min((now - start) / 800, 1);
+      el.textContent = t < 1 ? children.replace(number, Math.round(target * (1 - (1 - t) ** 4)).toLocaleString("en")) : children;
+      if (t < 1) frame = requestAnimationFrame(step);
+    });
+    return () => { cancelAnimationFrame(frame); el.textContent = children; };
+  }, [children, count]);
   return (
     <div className={cx("@container", className)}>
-      <p className="num font-display leading-tight font-medium whitespace-nowrap" style={{ fontSize: `min(${size}px, ${(165 / fit.length).toFixed(2)}cqi)` }}>{children}</p>
+      <p ref={text} className="num font-display leading-tight font-medium whitespace-nowrap" style={{ fontSize: `min(${size}px, ${(165 / fit.length).toFixed(2)}cqi)` }}>{children}</p>
     </div>
   );
 }

@@ -11,9 +11,10 @@
   },
   "observability": { "enabled": true },
   "d1_databases": [
-    { "binding": "DB", "database_name": "fizas-dashboard", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
-  ],
+    { "binding": "DB", "database_name": "fizas-dashboard", "database_id": "b841e463-8715-428b-8fb8-ee487c2df1f7", "migrations_dir": "migrations" }
+  ]
   // Private bucket for payment proofs and expense receipts. Never enable public access on it.
-  "r2_buckets": [{ "binding": "FILES", "bucket_name": "fizas-dashboard-files" }]
+  // Uploads stay switched off until R2 is enabled on the account. Then create the bucket, uncomment the next line and deploy.
+  // "r2_buckets": [{ "binding": "FILES", "bucket_name": "fizas-dashboard-files" }]
   // Secret (not stored here): SETUP_CODE, see docs/DEPLOYMENT.md
 }

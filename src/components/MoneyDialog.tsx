@@ -6,7 +6,7 @@ import type { Order } from "../../shared/types";
 import { api, uploadFile, useSave } from "../lib/api";
 import { useApp } from "../lib/app";
 import { FilePicker } from "./records";
-import { Button, Dialog, DialogActions, Field, Input, MoneyInput, Notice, Segmented, Select, Textarea, useToast } from "./ui";
+import { Button, Dialog, DialogActions, Field, Input, AmountSlider, MoneyInput, Notice, Segmented, Select, Textarea, useToast } from "./ui";
 
 type Mode = "payment" | "refund" | "adjustment";
 const TEXT = {
@@ -56,6 +56,12 @@ export function MoneyDialog({ mode, order, onClose }: { mode: Mode; order?: Orde
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Amount" error={error}>{(p) => <MoneyInput {...p} {...field("amount")} autoFocus required />}</Field>
           <Field label="Payment method">{(p) => <Select {...p} {...field("method")} required>{activeMethods.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</Select>}</Field>
+          {!!limit && (
+            <div className="sm:col-span-2">
+              <AmountSlider label={mode === "payment" ? "How much was paid" : "How much to refund"} value={parseMoney(form.amount) ?? 0} max={limit} format={money}
+                onChange={(minor) => { setError(""); setForm({ ...form, amount: minorToDecimal(minor) }); }} />
+            </div>
+          )}
           <Field label="Date and time">{(p) => <Input {...p} {...field("when")} type="datetime-local" required />}</Field>
           <Field label="Reference number" optional>{(p) => <Input {...p} {...field("reference")} maxLength={120} />}</Field>
         </div>

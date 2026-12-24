@@ -1,12 +1,12 @@
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, Bar, BarChart, Brush, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { Bucket } from "../../shared/time";
 import { ORDER_STATUSES, type OrderStatus, type SeriesPoint } from "../../shared/types";
 import { useApp } from "../lib/app";
 import { ORDER_STATUS } from "../lib/labels";
 
-// Revenue is always blue and expenses always tan, on every chart in the app.
-export const SERIES = { revenue: "#0725B0", expenses: "#A8765A" };
-const GRID = "#E9E3D9", TEXT = "#6F665D";
+// Revenue is always denim and expenses always pistachio (a step deeper, so thin bars stay visible), on every chart in the app.
+export const SERIES = { revenue: "#4A8CCD", expenses: "#8D972A" };
+const GRID = "#D9E6F2", TEXT = "#4A6076";
 
 const utc = (key: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...options }).format(new Date(`${key}T00:00:00Z`));
 /** Short axis label for a bucket. */
@@ -41,17 +41,22 @@ const axes = (bucket: Bucket) => [
   <CartesianGrid key="grid" vertical={false} stroke={GRID} />,
   <XAxis key="x" dataKey="key" tickFormatter={(k: string) => tick(k, bucket)} tickLine={false} axisLine={false} minTickGap={24} tickMargin={10} tick={{ fill: TEXT, fontSize: 11 }} />,
   <YAxis key="y" tickFormatter={compact} tickLine={false} axisLine={false} width={46} tick={{ fill: TEXT, fontSize: 11 }} />,
-  <Tooltip key="tip" content={(p) => <Tip {...p} bucket={bucket} />} cursor={{ fill: "#E5DED4", fillOpacity: 0.4, stroke: "#CFC6B8" }} isAnimationActive={false} />,
+  <Tooltip key="tip" content={(p) => <Tip {...p} bucket={bucket} />} cursor={{ fill: "#CFE2F4", fillOpacity: 0.45, stroke: "#9DBEDD" }} isAnimationActive={false} />,
 ];
+const motion = { isAnimationActive: !matchMedia("(prefers-reduced-motion: reduce)").matches, animationDuration: 700, animationEasing: "ease-out" } as const;
 const frame = { margin: { top: 8, right: 6, bottom: 0, left: 0 } };
 
 export function RevenueChart({ data, bucket }: Props) {
   return (
-    <div className="h-72" role="img" aria-label="Line chart of revenue over time">
+    <div className="h-80" role="group" aria-label="Line chart of revenue over time. Drag the handles below it to zoom in.">
       <ResponsiveContainer>
         <AreaChart data={data} {...frame}>
+          <defs>
+            <linearGradient id="revenue-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5798D7" stopOpacity={0.45} /><stop offset="1" stopColor="#B9C255" stopOpacity={0.06} /></linearGradient>
+          </defs>
           {axes(bucket)}
-          <Area type="monotone" dataKey="revenue" stroke={SERIES.revenue} strokeWidth={2} fill={SERIES.revenue} fillOpacity={0.09} activeDot={{ r: 5, stroke: "#FDFCFA", strokeWidth: 2 }} isAnimationActive={false} />
+          <Area type="monotone" dataKey="revenue" stroke={SERIES.revenue} strokeWidth={2.5} fill="url(#revenue-fade)" activeDot={{ r: 5, stroke: "#FBFDFF", strokeWidth: 2 }} {...motion} />
+          {data.length > 6 && <Brush key={`${bucket}${data[0].key}`} dataKey="key" height={22} travellerWidth={12} stroke="#5798D7" fill="#E6F1FA" tickFormatter={(k) => tick(String(k), bucket)} />}
         </AreaChart>
       </ResponsiveContainer>
     </div>
@@ -70,8 +75,8 @@ export function CompareChart({ data, bucket }: Props) {
       <ResponsiveContainer>
         <BarChart data={data} {...frame} barGap={2} barCategoryGap="28%">
           {axes(bucket)}
-          <Bar dataKey="revenue" fill={SERIES.revenue} radius={[4, 4, 0, 0]} maxBarSize={18} isAnimationActive={false} />
-          <Bar dataKey="expenses" fill={SERIES.expenses} radius={[4, 4, 0, 0]} maxBarSize={18} isAnimationActive={false} />
+          <Bar dataKey="revenue" fill={SERIES.revenue} radius={[4, 4, 0, 0]} maxBarSize={18} {...motion} />
+          <Bar dataKey="expenses" fill={SERIES.expenses} radius={[4, 4, 0, 0]} maxBarSize={18} {...motion} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -84,8 +89,8 @@ export function ProfitChart({ data, bucket }: Props) {
       <ResponsiveContainer>
         <BarChart data={data} {...frame} barCategoryGap="28%">
           {axes(bucket)}
-          <ReferenceLine y={0} stroke="#B9AE9E" />
-          <Bar dataKey="profit" radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false}>
+          <ReferenceLine y={0} stroke="#9DB4CA" />
+          <Bar dataKey="profit" radius={[4, 4, 0, 0]} maxBarSize={24} {...motion}>
             {data.map((p) => <Cell key={p.key} fill={p.profit < 0 ? SERIES.expenses : SERIES.revenue} />)}
           </Bar>
         </BarChart>
@@ -94,7 +99,7 @@ export function ProfitChart({ data, bucket }: Props) {
   );
 }
 
-const STATUS_FILL: Record<OrderStatus, string> = { completed: "#0725B0", processing: "#7C8EE2", pending: "#D9A441", cancelled: "#A8765A", refunded: "#C9BFB1" };
+const STATUS_FILL: Record<OrderStatus, string> = { completed: "#5798D7", processing: "#A6CBEE", pending: "#B9C255", cancelled: "#6B8197", refunded: "#C3CDD8" };
 
 /** How orders in the period are split between statuses. */
 export function StatusBar({ counts }: { counts: Record<OrderStatus, number> }) {
@@ -102,8 +107,8 @@ export function StatusBar({ counts }: { counts: Record<OrderStatus, number> }) {
   const total = ORDER_STATUSES.reduce((n, s) => n + counts[s], 0);
   return (
     <div>
-      <div className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-cream" aria-hidden="true">
-        {order.filter((s) => counts[s]).map((s) => <span key={s} style={{ width: `${(counts[s] / total) * 100}%`, background: STATUS_FILL[s] }} />)}
+      <div className="grow flex h-3 gap-0.5 overflow-hidden rounded-full bg-mist" aria-hidden="true">
+        {order.filter((s) => counts[s]).map((s) => <span key={s} style={{ transition: "width 400ms var(--ease-soft)", width: `${(counts[s] / total) * 100}%`, background: STATUS_FILL[s] }} />)}
       </div>
       <dl className="mt-5 divide-y divide-line/70">
         {order.map((s) => (
@@ -129,7 +134,7 @@ export function RankedBars({ rows, fill }: { rows: { name: string; value: number
             <span className="min-w-0 truncate">{r.name} {r.note && <span className="text-xs text-muted">{r.note}</span>}</span>
             <span className="num shrink-0 font-medium">{r.label}</span>
           </div>
-          <div className="h-2 rounded-full bg-cream/70"><div className="h-2 rounded-full" style={{ width: `${Math.max((r.value / top) * 100, 1)}%`, background: fill }} /></div>
+          <div className="h-2 rounded-full bg-mist/70"><div className="grow h-2 rounded-full" style={{ width: `${Math.max((r.value / top) * 100, 1)}%`, background: fill }} /></div>
         </li>
       ))}
     </ul>

@@ -64,7 +64,7 @@ export default function TransactionDetail() {
             <Card title="Payments on this order" flush>
               <ul className="border-t border-line/80">
                 {payments.map((s) => (
-                  <li key={s.id} className={cx("relative border-b border-line/60 px-5 py-3 last:border-0 sm:px-6", s.id === t.id ? "bg-blue-tint" : "hover:bg-cream/30")}>
+                  <li key={s.id} className={cx("relative border-b border-line/60 px-5 py-3 last:border-0 sm:px-6", s.id === t.id ? "bg-blue-tint" : "hover:bg-mist/30")}>
                     <div className="flex items-baseline justify-between gap-4">
                       <Link to={`/transactions/${s.id}`} aria-current={s.id === t.id ? "page" : undefined} className="font-medium after:absolute after:inset-0">{TXN_KIND[s.kind]}</Link>
                       {amount(s)}

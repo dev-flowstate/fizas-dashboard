@@ -25,7 +25,7 @@ const Stat = ({ label, value, icon, className, children }: { label: string; valu
   <div className={cx("flex min-w-0 flex-col justify-between gap-5 p-5 sm:p-6", className)}>
     <p className="flex items-center justify-between gap-2 font-medium">{label} <span className="opacity-70 [&_svg]:size-[18px]">{icon}</span></p>
     <div>
-      <Figure size={32}>{String(value)}</Figure>
+      <Figure size={32} count>{String(value)}</Figure>
       <div className="mt-2.5 min-h-4">{children}</div>
     </div>
   </div>
@@ -80,15 +80,15 @@ export default function Overview() {
     <>
       <PageHeader title="Overview" description={key === "all" ? "Everything recorded so far." : `${date(`${summary.data.from}T12:00:00Z`)} to ${date(`${summary.data.to}T12:00:00Z`)}`} actions={actions} />
 
-      <section aria-label="Summary" className={cx("grid overflow-hidden rounded-[20px] border border-line/80 transition-opacity duration-150 md:grid-cols-6 xl:grid-cols-12", summary.isPlaceholderData && "opacity-60")}>
-        <div className="printed relative min-h-60 overflow-hidden bg-blue p-6 text-paper sm:p-8 md:col-span-6">
+      <section aria-label="Summary" className={cx("grid overflow-hidden stagger rounded-[20px] border border-line/80 shadow-lift transition-opacity duration-300 md:grid-cols-6 xl:grid-cols-12", summary.isPlaceholderData && "opacity-60")}>
+        <div className="fill-horizon min-h-60 p-6 text-ink sm:p-8 md:col-span-6">
           <p className="flex items-center gap-2 font-medium"><TrendingUp className="size-[18px] opacity-80" /> Net profit</p>
-          <Figure className="mt-9 sm:max-w-[62%]" size={60}>{money(t.profit)}</Figure>
+          <Figure className="mt-9 max-w-[70%] sm:max-w-[62%]" size={60} count>{money(t.profit)}</Figure>
           <div className="mt-4 max-w-[70%]"><Delta now={t.profit} before={p?.profit} days={days} /></div>
-          <Mascot className="absolute right-3 bottom-3 w-32 sm:right-6 sm:w-40" ink="#F2EFEA" paper="#0725B0" />
+          <Mascot className="bob absolute right-3 bottom-3 w-24 sm:right-6 sm:w-40" ink="#14283C" paper="#FBFDFF" />
         </div>
-        <Stat label="Total revenue" value={money(t.revenue)} icon={<Coins />} className="bg-cream md:col-span-3"><Delta now={t.revenue} before={p?.revenue} days={days} /></Stat>
-        <Stat label="Total expenses" value={money(t.expenses)} icon={<Wallet />} className="printed bg-brown text-paper md:col-span-3"><Delta now={t.expenses} before={p?.expenses} days={days} /></Stat>
+        <Stat label="Total revenue" value={money(t.revenue)} icon={<Coins />} className="bg-mist md:col-span-3"><Delta now={t.revenue} before={p?.revenue} days={days} /></Stat>
+        <Stat label="Total expenses" value={money(t.expenses)} icon={<Wallet />} className="fill-pistachio text-ink md:col-span-3"><Delta now={t.expenses} before={p?.expenses} days={days} /></Stat>
         <Stat label="Total orders" value={t.orders} icon={<ShoppingBag />} className="border-t border-line/80 bg-card md:col-span-2 xl:col-span-4"><Delta now={t.orders} before={p?.orders} days={days} /></Stat>
         <Stat label="Pending orders" value={now.pendingOrders} icon={<Clock3 />} className="border-t border-line/80 bg-card md:col-span-2 md:border-l xl:col-span-4"><Link to="/orders?status=pending" className="text-xs text-blue hover:underline">Waiting for you right now</Link></Stat>
         <Stat label="Average order value" value={money(t.aov)} icon={<Calculator />} className="border-t border-line/80 bg-card md:col-span-2 md:border-l xl:col-span-4"><Delta now={t.aov} before={p?.aov} days={days} /></Stat>
@@ -107,8 +107,8 @@ export default function Overview() {
         </div>
         <Segmented label="Group by" value={bucket} onChange={setBucket} options={[["day", "Daily"], ["week", "Weekly"], ["month", "Monthly"], ["year", "Yearly"]]} />
       </div>
-      <div className={cx("grid gap-5 transition-opacity duration-150 lg:grid-cols-6", trend.isPlaceholderData && "opacity-60")}>
-        <Card title="Revenue" className="lg:col-span-4">{trend.data ? <RevenueChart data={trend.data.series} bucket={trend.data.bucket} /> : <Skeleton className="h-72" />}</Card>
+      <div className={cx("stagger grid gap-5 transition-opacity duration-300 lg:grid-cols-6", trend.isPlaceholderData && "opacity-60")}>
+        <Card title="Revenue" className="lg:col-span-4">{trend.data ? <RevenueChart data={trend.data.series} bucket={trend.data.bucket} /> : <Skeleton className="h-80" />}</Card>
         <Card title="Orders by status" action={<span className="text-xs text-muted">{RANGE_LABEL[key]}</span>} className="lg:col-span-2"><StatusBar counts={t.byStatus} /></Card>
         <Card title="Revenue and expenses" action={<Legend />} className="lg:col-span-3">{trend.data ? <CompareChart data={trend.data.series} bucket={trend.data.bucket} /> : <Skeleton className="h-64" />}</Card>
         <Card title="Net profit" className="lg:col-span-3">{trend.data ? <ProfitChart data={trend.data.series} bucket={trend.data.bucket} /> : <Skeleton className="h-64" />}</Card>
@@ -119,7 +119,7 @@ export default function Overview() {
           <ul className="pb-2">
             {orders.data?.rows.slice(0, 6).map((o) => (
               <li key={o.id} className="border-t border-line/60">
-                <Link to={`/orders/${o.id}`} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 px-5 py-3 transition-colors duration-150 hover:bg-cream/30 sm:px-6">
+                <Link to={`/orders/${o.id}`} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 px-5 py-3 transition-colors duration-150 hover:bg-mist/30 sm:px-6">
                   <span className="truncate font-medium">{o.customer_name}</span>
                   <span className="num text-right font-medium">{money(o.total_minor)}</span>
                   <span className="text-xs text-muted">{o.order_no}, {date(o.order_date)}</span>
@@ -133,7 +133,7 @@ export default function Overview() {
           <ul className="pb-2">
             {txns.data?.rows.slice(0, 6).map((x) => (
               <li key={x.id} className="border-t border-line/60">
-                <Link to={`/transactions/${x.id}`} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 px-5 py-3 transition-colors duration-150 hover:bg-cream/30 sm:px-6">
+                <Link to={`/transactions/${x.id}`} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 px-5 py-3 transition-colors duration-150 hover:bg-mist/30 sm:px-6">
                   <span className="truncate font-medium">{x.customer_name ?? TXN_KIND[x.kind]}</span>
                   <span className={cx("num text-right font-medium", x.status === "voided" && "text-muted line-through")}>{money(x.amount_minor * x.direction)}</span>
                   <span className="flex min-h-6 items-center text-xs text-muted">{TXN_KIND[x.kind]}{x.status !== "completed" && `, ${x.status}`}</span>

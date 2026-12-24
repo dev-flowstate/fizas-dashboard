@@ -13,10 +13,10 @@ const size = (bytes: number) => (bytes < 1_048_576 ? `${Math.max(1, Math.round(b
 /** A file input for forms. Upload the chosen file with uploadFile() after the record has been saved. */
 export function FilePicker({ file, onChange, label }: { file: File | null; onChange: (file: File | null) => void; label: string }) {
   const { storageEnabled } = useApp();
-  if (!storageEnabled) return <p className="rounded-control bg-paper px-3 py-2.5 text-xs text-muted">File uploads are off until Cloudflare R2 storage is switched on.</p>;
+  if (!storageEnabled) return <p className="rounded-control bg-frost px-3 py-2.5 text-xs text-muted">File uploads are off until Cloudflare R2 storage is switched on.</p>;
   return (
-    <label className="flex min-h-12 items-center gap-3 rounded-control border border-dashed border-tan/60 px-4 py-2 text-[13px] transition-colors duration-150 hover:bg-paper has-focus-visible:outline-2 has-focus-visible:outline-blue">
-      <Upload className="size-4 shrink-0 text-tan" aria-hidden="true" />
+    <label className="flex min-h-12 items-center gap-3 rounded-control border border-dashed border-moss/60 px-4 py-2 text-[13px] transition-colors duration-150 hover:bg-frost has-focus-visible:outline-2 has-focus-visible:outline-blue">
+      <Upload className="size-4 shrink-0 text-moss" aria-hidden="true" />
       <span className="min-w-0 truncate">{file ? `${file.name} (${size(file.size)})` : <>{label} <span className="text-muted">PNG, JPG, WebP or PDF, up to 10 MB</span></>}</span>
       <input type="file" accept={ACCEPT} className="sr-only" onChange={(e) => onChange(e.target.files?.[0] ?? null)} />
     </label>
@@ -46,8 +46,8 @@ export function Attachments({ files, parentType, parentId, category, title }: { 
         <ul className="grid gap-3 sm:grid-cols-2">
           {files.map((f) => (
             <li key={f.id} className="flex min-w-0 items-center gap-3 rounded-xl border border-line/80 bg-white p-2">
-              <button type="button" onClick={() => setOpen(f)} aria-label={`View ${f.file_name}`} className="pressable grid size-16 shrink-0 place-items-center overflow-hidden rounded-md bg-paper">
-                {f.mime_type.startsWith("image/") ? <img src={`/api/files/${f.id}`} alt="" loading="lazy" className="size-full object-cover outline outline-1 -outline-offset-1 outline-black/10" /> : <FileText className="size-6 text-tan" />}
+              <button type="button" onClick={() => setOpen(f)} aria-label={`View ${f.file_name}`} className="pressable grid size-16 shrink-0 place-items-center overflow-hidden rounded-md bg-frost">
+                {f.mime_type.startsWith("image/") ? <img src={`/api/files/${f.id}`} alt="" loading="lazy" className="size-full object-cover outline outline-1 -outline-offset-1 outline-black/10" /> : <FileText className="size-6 text-moss" />}
               </button>
               <span className="min-w-0 flex-1 text-[13px]">
                 <span className="block truncate font-medium" title={f.file_name}>{f.file_name}</span>
@@ -113,7 +113,7 @@ export function HistoryList({ rows }: { rows: AuditRow[] }) {
         const to = row.entity_type === "transaction" || row.entity_type === "receipt" ? auditLink(row) : null;
         return (
           <li key={row.id} className="relative pl-7">
-            <span className="absolute top-[5px] left-0 size-[11px] rounded-full border-2 border-card bg-blue" aria-hidden="true" />
+            <span className="absolute top-[5px] left-0 size-[11px] rounded-full border-2 border-card bg-denim" aria-hidden="true" />
             <div className="flex flex-wrap items-baseline justify-between gap-x-4">
               <p className="font-medium">{EVENT[row.event]}{to && <> <Link to={to} className="font-normal text-blue hover:underline">{row.ref}</Link></>}</p>
               {row.amount_minor !== null && row.entity_type !== "receipt" && <span className="num text-[13px]">{money(row.amount_minor)}</span>}

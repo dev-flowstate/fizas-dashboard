@@ -23,14 +23,14 @@ const Lines = ({ rows, className }: { rows: ReceiptLine[]; className?: string })
 function Paper({ m }: { m: ReceiptModel }) {
   return (
     <article className="overflow-hidden rounded-xl border border-line bg-white text-[13px]">
-      <header className="printed relative flex items-start justify-between gap-4 bg-blue px-5 py-6 text-paper sm:px-7">
+      <header className="fill-denim relative flex items-start justify-between gap-4 px-5 py-6 text-ink sm:px-7">
         <div className="min-w-0">
           <p className="font-display text-2xl leading-tight font-medium">{m.business.name}</p>
           {m.business.lines.map((l) => <p key={l} className="mt-1 text-xs opacity-85">{l}</p>)}
           <p className="mt-4 font-medium">{m.title}</p>
           <p className="num opacity-85">{m.number}</p>
         </div>
-        <Mascot className="w-20 shrink-0" ink="#F2EFEA" paper="#0725B0" />
+        <Mascot className="w-20 shrink-0" ink="#14283C" paper="#FBFDFF" />
       </header>
       <div className="space-y-6 px-5 py-6 sm:px-7">
         <div className="grid gap-5 sm:grid-cols-2">
@@ -62,7 +62,7 @@ function Paper({ m }: { m: ReceiptModel }) {
           </table>
         )}
         {m.totals.length > 0 && <Lines rows={m.totals} className="ml-auto max-w-72" />}
-        <div className={cx("flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-paper px-5 py-4", m.items.length > 0 && "ml-auto sm:max-w-80")}>
+        <div className={cx("flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-frost px-5 py-4", m.items.length > 0 && "ml-auto sm:max-w-80")}>
           <span>{m.hero.label}</span>
           <span className="font-display text-2xl font-medium text-blue">{m.hero.value}</span>
         </div>

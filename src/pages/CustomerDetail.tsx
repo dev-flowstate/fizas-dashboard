@@ -64,7 +64,7 @@ export default function CustomerDetailPage() {
           <Card title="Still to be paid" flush>
             <ul className="border-t border-line/80">
               {owing.map((o) => (
-                <li key={o.id} className="relative flex items-baseline justify-between gap-4 border-b border-line/60 px-5 py-3 last:border-0 hover:bg-cream/30 sm:px-6">
+                <li key={o.id} className="relative flex items-baseline justify-between gap-4 border-b border-line/60 px-5 py-3 last:border-0 hover:bg-mist/30 sm:px-6">
                   <span className="min-w-0">
                     <Link to={`/orders/${o.id}`} className="font-medium after:absolute after:inset-0">{o.order_no}</Link>
                     <span className="ml-3 text-[13px] text-muted">{date(o.order_date)}</span>

@@ -50,10 +50,10 @@ export default function OrderDetail() {
       <div className="grid items-start gap-5 xl:grid-cols-2">
         <div className="space-y-5">
           <section aria-label="Money on this order" className="grid grid-cols-3 overflow-hidden rounded-card border border-line/80">
-            {([["Order total", o.total_minor, "printed bg-blue text-paper"], ["Paid", o.received_minor, "bg-cream"], ["Still owed", o.balance_minor, "bg-card"]] as const).map(([label, value, style]) => (
+            {([["Order total", o.total_minor, "fill-denim text-ink"], ["Paid", o.received_minor, "bg-mist"], ["Still owed", o.balance_minor, "bg-card"]] as const).map(([label, value, style]) => (
               <div key={label} className={cx("min-w-0 px-4 py-5 sm:px-6", style)}>
                 <p className="text-[13px]">{label}</p>
-                <Figure className="mt-1" size={28} fit={[o.total_minor, o.received_minor, o.balance_minor].map((v) => money(v)).reduce((a, b) => (b.length > a.length ? b : a))}>{money(value)}</Figure>
+                <Figure className="mt-1" size={28} count fit={[o.total_minor, o.received_minor, o.balance_minor].map((v) => money(v)).reduce((a, b) => (b.length > a.length ? b : a))}>{money(value)}</Figure>
               </div>
             ))}
           </section>
@@ -67,7 +67,7 @@ export default function OrderDetail() {
                 </li>
               ))}
             </ul>
-            <dl className="space-y-2 border-t border-line bg-paper/60 px-5 py-4 sm:px-6">
+            <dl className="space-y-2 border-t border-line bg-frost/60 px-5 py-4 sm:px-6">
               {([["Subtotal", o.subtotal_minor], ["Discount", -o.discount_minor], ["Additional charges", o.charges_minor], ["Total", o.total_minor]] as const).map(([label, value]) => (
                 <div key={label} className={cx("flex justify-between", label === "Total" ? "font-semibold" : "text-muted")}><dt>{label}</dt><dd className="num text-ink">{money(value)}</dd></div>
               ))}
@@ -79,7 +79,7 @@ export default function OrderDetail() {
               <ol className="pb-2">
                 {transactions.map((t) => (
                   <li key={t.id} className="border-t border-line/60">
-                    <Link to={`/transactions/${t.id}`} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 px-5 py-3.5 transition-colors duration-150 hover:bg-cream/30 sm:px-6">
+                    <Link to={`/transactions/${t.id}`} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 px-5 py-3.5 transition-colors duration-150 hover:bg-mist/30 sm:px-6">
                       <span className="font-medium">{TXN_KIND[t.kind]}</span>
                       <span className={cx("num text-right font-medium", t.status === "voided" && "text-muted line-through")}>{money(t.amount_minor * t.direction)}</span>
                       <span className="text-xs text-muted">{t.txn_no}, {dateTime(t.occurred_at)}{t.method && `, ${t.method}`}</span>

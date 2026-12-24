@@ -31,12 +31,12 @@ export default function History() {
             <div className={cx("transition-opacity duration-150", isPlaceholderData && "opacity-55")}>
               {[...days].map(([day, rows]) => (
                 <section key={day}>
-                  <h2 className="border-y border-line/80 bg-paper/60 px-5 py-2 text-[13px] sm:px-6">{day}</h2>
+                  <h2 className="border-y border-line/80 bg-frost/60 px-5 py-2 text-[13px] sm:px-6">{day}</h2>
                   <ol>
                     {rows.map((row) => {
                       const href = auditLink(row);
                       return (
-                        <li key={row.id} className={cx("relative flex gap-3 border-b border-line/60 px-5 py-3.5 transition-colors duration-150 last:border-0 sm:gap-5 sm:px-6", href && "hover:bg-cream/30")}>
+                        <li key={row.id} className={cx("relative flex gap-3 border-b border-line/60 px-5 py-3.5 transition-colors duration-150 last:border-0 sm:gap-5 sm:px-6", href && "hover:bg-mist/30")}>
                           <span className="num w-16 shrink-0 text-xs leading-5 text-muted">{time(row.at)}</span>
                           <div className="min-w-0 flex-1 text-[13px]">
                             <p className="font-medium">

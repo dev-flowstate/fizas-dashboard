@@ -67,7 +67,7 @@ function Profile({ user }: { user: User }) {
       <form onSubmit={submit} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Name">{(p) => <Input {...p} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required maxLength={100} />}</Field>
-          <Field label="Email">{(p) => <Input {...p} value={user.email} type="email" readOnly className="!bg-paper text-muted" />}</Field>
+          <Field label="Email">{(p) => <Input {...p} value={user.email} type="email" readOnly className="!bg-frost text-muted" />}</Field>
         </div>
         <Button type="submit" busy={save.isPending}>Save profile</Button>
       </form>

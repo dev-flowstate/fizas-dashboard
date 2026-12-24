@@ -50,9 +50,9 @@ export function SignIn({ needsSetup }: { needsSetup: boolean }) {
           <Button type="submit" busy={busy} className="mt-6 h-11 w-full">{needsSetup ? "Create owner account" : "Sign in"}</Button>
         </form>
       </div>
-      <div className="relative hidden overflow-hidden bg-blue lg:block">
+      <div className="relative hidden overflow-hidden bg-denim lg:block">
         <Landscape className="absolute inset-0 size-full" />
-        <p className="absolute top-12 right-12 left-12 max-w-[13ch] font-display text-5xl leading-[1.05] font-medium text-paper">Every order, every rupee, in one place.</p>
+        <p className="absolute top-12 right-12 left-12 max-w-[13ch] font-display text-5xl leading-[1.05] font-medium text-ink">Every order, every rupee, in one place.</p>
       </div>
     </main>
   );

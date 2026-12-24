@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftRight, ChartColumn, History, LayoutDashboard, LogOut, Menu, ReceiptText, Settings, ShoppingBag, Users, Wallet, X } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import type { User } from "../../shared/types";
 import { api } from "../lib/api";
@@ -16,6 +16,13 @@ const NAV = [
 function Sidebar({ user, onClose }: { user: User; onClose?: () => void }) {
   const client = useQueryClient();
   const toast = useToast();
+  const { pathname } = useLocation();
+  const list = useRef<HTMLUListElement>(null);
+  const highlight = useRef<HTMLLIElement>(null);
+  useLayoutEffect(() => {
+    const on = list.current?.querySelector<HTMLElement>("[aria-current=page]");
+    Object.assign(highlight.current!.style, on ? { opacity: "1", transform: `translateY(${on.offsetTop}px)` } : { opacity: "0" });
+  }, [pathname]);
   const logout = async () => {
     try {
       await api("/auth/logout", { method: "POST" });
@@ -27,16 +34,17 @@ function Sidebar({ user, onClose }: { user: User; onClose?: () => void }) {
     }
   };
   return (
-    <div className="flex h-full flex-col overflow-y-auto bg-cream px-4 py-6">
+    <div className="flex h-full flex-col overflow-y-auto bg-linear-to-b from-white via-[#eaf3fb] to-mist px-4 py-6 shadow-card">
       <div className="mb-7 flex items-start justify-between px-2">
         <Link to="/" aria-label="Fiza,s Dashboard, overview" className="rounded-lg"><Logo /></Link>
         {onClose && <IconButton label="Close menu" onClick={onClose}><X /></IconButton>}
       </div>
       <nav aria-label="Main" className="flex-1">
-        <ul className="space-y-1">
+        <ul ref={list} className="relative space-y-1">
+          <li ref={highlight} role="presentation" className="fill-denim absolute inset-x-0 top-0 h-11 rounded-control shadow-button transition-[transform,opacity] duration-350 ease-soft" />
           {NAV.map(([to, label, Icon]) => (
             <li key={to}>
-              <NavLink to={to} end={to === "/"} className={({ isActive }) => cx("pressable flex h-11 items-center gap-3 rounded-control px-3 font-medium", isActive ? "printed bg-blue text-paper" : "text-ink hover:bg-paper/70")}>
+              <NavLink to={to} end={to === "/"} className={({ isActive }) => cx("pressable relative flex h-11 items-center gap-3 rounded-control px-3 font-medium", isActive ? "text-ink" : "text-ink hover:bg-frost/70")}>
                 <Icon className="size-[18px]" strokeWidth={1.9} aria-hidden="true" />
                 {label}
               </NavLink>
@@ -46,7 +54,7 @@ function Sidebar({ user, onClose }: { user: User; onClose?: () => void }) {
       </nav>
       <div className="mt-6 flex items-center gap-3 border-t border-ink/12 px-2 pt-5">
         <Link to="/settings#profile" title="Profile settings" className="flex min-w-0 flex-1 items-center gap-3 rounded-lg">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brown font-display text-lg font-medium text-paper" aria-hidden="true">{[...user.name][0]?.toUpperCase()}</span>
+          <span className="grid size-10 shrink-0 place-items-center fill-pistachio rounded-full font-display text-lg font-medium text-ink" aria-hidden="true">{[...user.name][0]?.toUpperCase()}</span>
           <span className="min-w-0">
             <span className="block truncate font-medium">{user.name}</span>
             <span className="block truncate text-xs text-muted">{user.email}</span>
@@ -72,9 +80,9 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
   }, [open]);
   return (
     <div className="lg:pl-[264px]">
-      <a href="#content" className="fixed top-2 left-2 z-50 -translate-y-20 rounded-control bg-blue px-4 py-2 text-white focus:translate-y-0">Skip to content</a>
+      <a href="#content" className="fixed top-2 left-2 z-50 -translate-y-20 rounded-control fill-denim px-4 py-2 text-ink focus:translate-y-0">Skip to content</a>
       <aside className="fixed inset-y-0 left-0 hidden w-[264px] lg:block"><Sidebar user={user} /></aside>
-      <div className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-cream px-4 py-2 lg:hidden">
+      <div className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-white/85 backdrop-blur-md px-4 py-2 lg:hidden">
         <Link to="/" aria-label="Overview"><Logo /></Link>
         <IconButton label="Open menu" aria-expanded={open} onClick={() => setOpen(true)} className="size-11"><Menu /></IconButton>
       </div>
@@ -85,7 +93,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
         </div>
       )}
       {hasDemo && (
-        <p className="bg-tan-tint px-4 py-2 text-center text-[13px] text-brown">
+        <p className="bg-pistachio-tint px-4 py-2 text-center text-[13px] text-ink">
           You're looking at sample data. <Link to="/settings#sample" className="font-medium underline underline-offset-2">Remove it</Link> before recording real business.
         </p>
       )}

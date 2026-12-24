@@ -81,11 +81,11 @@ export default function Analytics() {
                 <div key={label} className={cx("flex justify-between gap-4", strong ? "border-t border-line pt-3 font-semibold" : "text-muted")}><dt>{label}</dt><dd className="num text-ink">{money(amount)}</dd></div>
               ))}
             </dl>
-            <div className="printed bg-blue p-6 text-paper">
+            <div className="fill-denim p-6 text-ink">
               <p>Net profit</p>
-              <Figure className="mt-1 mb-2" size={38}>{money(t.profit)}</Figure>
+              <Figure className="mt-1 mb-2" size={38} count>{money(t.profit)}</Figure>
               <Delta now={t.profit} before={p?.profit} days={days} />
-              <p className="mt-4 border-t border-paper/25 pt-3 text-[13px]">{t.revenue > 0 ? `Profit margin of ${((t.profit / t.revenue) * 100).toFixed(1)}%` : "No revenue to work out a margin from"}</p>
+              <p className="mt-4 border-t border-frost/25 pt-3 text-[13px]">{t.revenue > 0 ? `Profit margin of ${((t.profit / t.revenue) * 100).toFixed(1)}%` : "No revenue to work out a margin from"}</p>
             </div>
           </section>
           <Card title="Revenue" action={<Delta now={t.revenue} before={p?.revenue} days={days} />} className="lg:col-span-4"><RevenueChart data={data.series} bucket={data.bucket} /></Card>
@@ -101,7 +101,7 @@ export default function Analytics() {
               <ul className="pb-2">
                 {data.topExpenses.map((e) => (
                   <li key={e.id} className="border-t border-line/60">
-                    <Link to={`/expenses/${e.id}`} className="flex items-baseline justify-between gap-4 px-6 py-3 transition-colors duration-150 hover:bg-cream/30">
+                    <Link to={`/expenses/${e.id}`} className="flex items-baseline justify-between gap-4 px-6 py-3 transition-colors duration-150 hover:bg-mist/30">
                       <span className="min-w-0"><span className="block truncate font-medium">{e.name}</span><span className="text-xs text-muted">{e.category}, {date(e.occurred_at)}</span></span>
                       <span className="num shrink-0 font-medium">{money(e.amount_minor)}</span>
                     </Link>

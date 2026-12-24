@@ -115,7 +115,7 @@ function Form({ existing, startWith }: { existing?: OrderDetail; startWith?: Cus
                   <ul className="absolute inset-x-0 top-[70px] z-10 overflow-hidden rounded-xl bg-white py-1 shadow-float">
                     {matches.map((m) => (
                       <li key={m.id}>
-                        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { setCustomer({ id: m.id, name: m.name, phone: m.phone, email: m.email, address: m.address }); setSuggest(false); }} className="w-full px-3 py-2 text-left hover:bg-paper">
+                        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { setCustomer({ id: m.id, name: m.name, phone: m.phone, email: m.email, address: m.address }); setSuggest(false); }} className="w-full px-3 py-2 text-left hover:bg-frost">
                           <span className="block font-medium">{m.name}</span>
                           <span className="block text-xs text-muted">{m.phone || m.email || "No contact details"}</span>
                         </button>
@@ -179,7 +179,7 @@ function Form({ existing, startWith }: { existing?: OrderDetail; startWith?: Cus
         </div>
 
         <aside className="overflow-hidden rounded-card border border-line/80 bg-card lg:sticky lg:top-8">
-          <div className="printed bg-blue px-6 py-6 text-paper">
+          <div className="fill-denim px-6 py-6 text-ink">
             <p>Order total</p>
             <div aria-live="polite"><Figure className="mt-1" size={38}>{money(total)}</Figure></div>
           </div>
